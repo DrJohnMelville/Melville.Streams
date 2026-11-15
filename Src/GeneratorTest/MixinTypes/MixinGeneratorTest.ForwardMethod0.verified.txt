@@ -1,5 +1,6 @@
 ﻿public partial class Test
 {
+    /// <inheritdoc/>
     public float Method(
         ref int A,
         out string y) =>

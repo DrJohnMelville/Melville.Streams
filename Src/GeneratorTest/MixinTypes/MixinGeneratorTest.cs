@@ -1,4 +1,4 @@
-﻿using Melville.IntersectionTypes.MixinGenerator;
+﻿using Melville.IntersectionTypes.Generator.MixinGenerator;
 using System.Threading.Tasks;
 using Test.IntersectionTypes;
 using VerifyTUnit;

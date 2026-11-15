@@ -35,6 +35,7 @@ global::Melville.IntersectionTypes.IIntersection
 // Forwarers for IA
     public global::IA AsIA() => 
         (global::IA)this.Value;
+    /// <inheritdoc/>
     public void A(
         int i = 10) =>
         AsIA().A(i);

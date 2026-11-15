@@ -1,7 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using System.Text.RegularExpressions;
 
-namespace Melville.IntersectionTypes.CodeGen;
+namespace Melville.IntersectionTypes.Generator.CodeGen;
 
 internal static class FileNamer
 {

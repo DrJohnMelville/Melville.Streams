@@ -1,4 +1,5 @@
-﻿using Melville.IntersectionTypes.Generator;
+﻿using Melville.IntersectionTypes;
+using Melville.IntersectionTypes.Generator.Generator;
 using System.Threading.Tasks;
 using VerifyTUnit;
 
@@ -54,7 +55,8 @@ public class IntersectionGeneratorTests
                 T1 is class where T2 is stuct {    }
             """);
 
-    [Test] public Task ClassAndInterface() => SuccessText("""
+    [Test]
+    public Task ClassAndInterface() => SuccessText("""
         using Melville.IntersectionTypes;
         
         namespace NS.A.B;

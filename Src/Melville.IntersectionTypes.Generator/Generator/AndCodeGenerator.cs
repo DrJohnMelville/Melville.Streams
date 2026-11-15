@@ -1,11 +1,11 @@
-﻿using Microsoft.CodeAnalysis;
+﻿        using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 
-namespace Melville.IntersectionTypes.Generator;
+namespace Melville.IntersectionTypes.Generator.Generator;
 
 internal record struct AndCodeGenerator(StructDeclarationSyntax Declaration, SemanticModel SemanticModel)
 {
@@ -53,8 +53,8 @@ internal static class GetComponentTypesImpl
     {
         public IEnumerable<ITypeSymbol> GetComponentTypes(Compilation compilation)
         {
-            if (compilation.GetTypeByMetadataName(typeof(IIntersectionClass<>).FullName) is { } marker &&
-                compilation.GetTypeByMetadataName(typeof(IIntersection).FullName) is { } intersection)
+            if (compilation.GetTypeByMetadataName(SymbolNames.IIntersectionClass) is { } marker &&
+                compilation.GetTypeByMetadataName(SymbolNames.IIntersection) is { } intersection)
                 foreach (var parent in symbol.Interfaces)
                 {
                     if (SymbolEqualityComparer.Default.Equals(parent, intersection)) continue;

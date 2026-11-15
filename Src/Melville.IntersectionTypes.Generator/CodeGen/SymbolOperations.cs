@@ -1,7 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using System;
 
-namespace Melville.IntersectionTypes.CodeGen;
+namespace Melville.IntersectionTypes.Generator.CodeGen;
 
 internal static class SymbolOperations
 {

@@ -36,6 +36,7 @@ global::Melville.IntersectionTypes.IIntersection
         (global::IA)this.Value;
     public static implicit global::IA(global::IA_IB i) => 
         i.AsIA();
+    /// <inheritdoc/>
     public int A {
         set => AsIA().A = value;
     }

@@ -35,6 +35,7 @@ global::Melville.IntersectionTypes.IIntersection
 // Forwarers for IA
     public global::IA AsIA() => 
         (global::IA)this.Value;
+    /// <inheritdoc/>
     public int A {
         get => AsIA().A;
     }
@@ -43,6 +44,7 @@ global::Melville.IntersectionTypes.IIntersection
 // Forwarers for IB
     public global::IB AsIB() => 
         (global::IB)this.Value;
+    /// <inheritdoc/>
     public string B(
         int i) =>
         AsIB().B(i);

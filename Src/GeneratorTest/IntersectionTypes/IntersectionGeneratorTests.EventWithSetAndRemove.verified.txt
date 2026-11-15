@@ -35,6 +35,7 @@ global::Melville.IntersectionTypes.IIntersection
 // Forwarers for IA
     public global::IA AsIA() => 
         (global::IA)this.Value;
+    /// <inheritdoc/>
     public event EventHandler AE {
         add => AsIA().AE += value;
         remove => AsIA().AE -= value;

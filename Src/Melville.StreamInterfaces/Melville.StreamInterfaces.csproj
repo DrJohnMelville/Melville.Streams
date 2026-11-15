@@ -12,6 +12,7 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-		<ProjectReference Include="..\Melville.IntersectionTypes\Melville.IntersectionTypes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+		<ProjectReference Include="..\Melville.IntersectionTypes\Melville.IntersectionTypes.csproj" />
+		<ProjectReference Include="..\Melville.IntersectionTypes.Generator\Melville.IntersectionTypes.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 </Project>

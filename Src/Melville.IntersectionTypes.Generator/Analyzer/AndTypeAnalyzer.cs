@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
-namespace Melville.IntersectionTypes.Analyzer;
+namespace Melville.IntersectionTypes.Generator.Analyzer;
 
 /// <summary>
 /// This analyzer provides strong typing for the intersection types.

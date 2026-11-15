@@ -11,16 +11,20 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 
-	<ItemGroup>
-	  <AdditionalFiles Include="AnalyzerReleases .Unshipped.md" />
-	</ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.Common" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
-  </ItemGroup>
 
 	<ItemGroup>
-		<AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+		<ProjectReference Include="..\Melville.IntersectionTypes.Generator\Melville.IntersectionTypes.Generator.csproj"
+				  OutputItemType="Analyzer"
+				  ReferenceOutputAssembly="false" />
+		<None Include="..\Melville.IntersectionTypes.Generator\bin\$(Configuration)\netstandard2.0\Melville.IntersectionTypes.Generator.dll"
+	   Pack="true"
+	   PackagePath="analyzers/dotnet/cs"
+	   Visible="false" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <PackageReference Include="System.Memory" />
 	</ItemGroup>
 
 </Project>

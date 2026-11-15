@@ -1,10 +1,11 @@
 ﻿using Melville.IntersectionTypes.Generator;
+using Melville.IntersectionTypes.Generator.Generator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Melville.IntersectionTypes.Analyzer;
+namespace Melville.IntersectionTypes.Generator.Analyzer;
 
 internal readonly struct ParameterVerifier(
     ITypeSymbol argumentType,
@@ -33,7 +34,7 @@ internal readonly struct ParameterVerifier(
     }
 
     private ITypeSymbol? GetSentinelType() =>
-    compilation.GetTypeByMetadataName(typeof(IntersectionTypeAttribute).FullName);
+    compilation.GetTypeByMetadataName(SymbolNames.IntersectionTypeAttribute);
 
 
     private IEnumerable<ITypeSymbol> DesiredTypes()

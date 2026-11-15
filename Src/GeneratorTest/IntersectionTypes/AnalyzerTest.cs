@@ -1,5 +1,5 @@
 ﻿using Melville.IntersectionTypes;
-using Melville.IntersectionTypes.Analyzer;
+using Melville.IntersectionTypes.Generator.Analyzer;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;

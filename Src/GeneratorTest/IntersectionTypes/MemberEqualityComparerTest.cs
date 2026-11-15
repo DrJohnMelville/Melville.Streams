@@ -1,6 +1,6 @@
-﻿using Melville.IntersectionTypes.CodeGen;
-using System.Collections.Generic;
-
+﻿using System.Collections.Generic;
+using Melville.IntersectionTypes.Generator.CodeGen;
+ 
 namespace Test.IntersectionTypes;
 
 

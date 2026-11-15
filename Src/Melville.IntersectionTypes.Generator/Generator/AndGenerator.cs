@@ -2,7 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Threading;
 
-namespace Melville.IntersectionTypes.Generator;
+namespace Melville.IntersectionTypes.Generator.Generator;
 
 /// <summary>
 /// Generates the intersection types.
@@ -15,7 +15,7 @@ public class AndGenerator : IIncrementalGenerator
     {
         context.RegisterSourceOutput(
             context.SyntaxProvider.ForAttributeWithMetadataName(
-                typeof(IntersectionTypeAttribute).FullName,
+                SymbolNames.IntersectionTypeAttribute,
                 IsAcceptableNodeType,
                 CodeGeneratorFactory
                 ),

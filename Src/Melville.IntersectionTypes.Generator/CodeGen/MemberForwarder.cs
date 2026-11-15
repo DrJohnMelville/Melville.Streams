@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
 
-namespace Melville.IntersectionTypes.CodeGen;
+namespace Melville.IntersectionTypes.Generator.CodeGen;
 
 internal class MemberForwarder(
     string returnType,
@@ -26,6 +26,10 @@ internal class MemberForwarder(
         if (symbol.GetDocumentationCommentXml(null, true) is { Length: > 0 } comment)
         {
             CopyIntoCommentBlock(sb, comment);
+        }
+        else
+        {
+            sb.AppendLine("    /// <inheritdoc/>");
         }
     }
 

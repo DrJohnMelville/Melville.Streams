@@ -5,6 +5,7 @@
   </Folder>
   <Project Path="GeneratorTest/GeneratorTest.csproj" />
   <Project Path="IntegrationTesting/IntegrationTesting.csproj" Id="04cb4bc0-241f-47cc-8cf8-d728cc5b83c5" />
+  <Project Path="Melville.IntersectionTypes.Generator/Melville.IntersectionTypes.Generator.csproj" Id="247b74af-38d4-4108-923b-19597683a207" />
   <Project Path="Melville.IntersectionTypes/Melville.IntersectionTypes.csproj" />
   <Project Path="Melville.StreamInterfaces/Melville.StreamInterfaces.csproj" />
 </Solution>

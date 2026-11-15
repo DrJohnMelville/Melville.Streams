@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Melville.IntersectionTypes.CodeGen;
+namespace Melville.IntersectionTypes.Generator.CodeGen;
 
 internal readonly struct MethodForwardFacade
 {

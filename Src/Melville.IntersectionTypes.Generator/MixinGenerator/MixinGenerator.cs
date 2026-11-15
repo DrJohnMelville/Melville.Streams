@@ -2,7 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Threading;
 
-namespace Melville.IntersectionTypes.MixinGenerator;
+namespace Melville.IntersectionTypes.Generator.MixinGenerator;
 
 
 /// <summary>
@@ -60,7 +60,7 @@ public class MixinGenerator : IIncrementalGenerator
     private static INamedTypeSymbol? CorrectInterfaceReference(GeneratorSyntaxContext context)
     {
         return context.SemanticModel.Compilation.GetTypeByMetadataName(
-                    typeof(IMixin<>).FullName);
+                    SymbolNames.IMixin);
     }
 
     private INamedTypeSymbol? ParentSymbol(GeneratorSyntaxContext context) =>

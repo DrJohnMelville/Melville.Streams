@@ -8,7 +8,10 @@
 		<PackageReference Include="AwesomeAssertions" />
 		<PackageReference Include="TUnit.Engine" />
 		<PackageReference Include="TUnit.Mocks" />
-		<ProjectReference Include="..\Melville.IntersectionTypes\Melville.IntersectionTypes.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+		<ProjectReference Include="..\Melville.IntersectionTypes\Melville.IntersectionTypes.csproj"/>
+	
+		<ProjectReference Include="..\Melville.IntersectionTypes.Generator\Melville.IntersectionTypes.Generator.csproj" 
+						  OutputItemType="Analyzer" ReferenceOutputAssembly="false" />	
 		<ProjectReference Include="..\Melville.StreamInterfaces\Melville.StreamInterfaces.csproj" />
 	</ItemGroup>
 

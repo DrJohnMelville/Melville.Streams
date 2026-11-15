@@ -1,9 +1,9 @@
-﻿using Melville.IntersectionTypes.CodeGen;
+﻿using Melville.IntersectionTypes.Generator.CodeGen;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text;
 
-namespace Melville.IntersectionTypes.MixinGenerator;
+namespace Melville.IntersectionTypes.Generator.MixinGenerator;
 
 internal readonly struct MixinCodeGenerator(
     INamedTypeSymbol parent,

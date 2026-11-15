@@ -1,4 +1,4 @@
-﻿namespace Melville.IntersectionTypes.Generator;
+﻿namespace Melville.IntersectionTypes.Generator.Generator;
 
 internal ref struct FirstDifferenceBuffer<T>(T first, T subsequent)
 {

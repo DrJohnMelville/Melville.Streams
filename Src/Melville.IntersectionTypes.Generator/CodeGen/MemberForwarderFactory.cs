@@ -1,11 +1,12 @@
 ﻿using Melville.IntersectionTypes.Generator;
+using Melville.IntersectionTypes.Generator.Generator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using System;
 using System.Collections.Immutable;
 using System.Text;
 
-namespace Melville.IntersectionTypes.CodeGen;
+namespace Melville.IntersectionTypes.Generator.CodeGen;
 
 internal readonly struct MemberForwarderFactory(string target)
 {

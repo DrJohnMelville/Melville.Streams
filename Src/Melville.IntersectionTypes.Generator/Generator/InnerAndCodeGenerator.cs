@@ -1,4 +1,4 @@
-﻿using Melville.IntersectionTypes.CodeGen;
+﻿using Melville.IntersectionTypes.Generator.CodeGen;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Melville.IntersectionTypes.Generator;
+namespace Melville.IntersectionTypes.Generator.Generator;
 
 internal readonly partial struct InnerAndCodeGenerator(
         INamedTypeSymbol hostSymbol,
@@ -25,7 +25,7 @@ internal readonly partial struct InnerAndCodeGenerator(
             TypeDeclarationSyntax);
         if (syntax is null) return "// no code generated for non member declaration";
 
-        if (compilation.GetTypeByMetadataName(typeof(IIntersection).FullName) is not { } intersectionInterface)
+        if (compilation.GetTypeByMetadataName(SymbolNames.IIntersection) is not { } intersectionInterface)
             throw new InvalidOperationException("Could not find IIntersection interface.");
 
         using (var _ = new ClassWrapper(sb, syntax, "[System.Runtime.CompilerServices.Union]",
@@ -37,7 +37,6 @@ internal readonly partial struct InnerAndCodeGenerator(
 
         return sb.ToString();
     }
-
 
     private void ClassContents()
     {
@@ -52,8 +51,16 @@ internal readonly partial struct InnerAndCodeGenerator(
 
         if (FirstType() is not { } first) return;
         sb.AppendLine($$"""
+
+                /// <summary>
+                /// The udnerlying object, known to implement all the component interfaces
+                /// </summary>
                 public object Value {get;}
 
+                /// <summary>
+                /// Construct an itersection type.  Since the argument must implement all the interfaces.
+                /// we arbitrarially type it as the first.
+                /// </summary>
                 public {{hostSymbol.Name}} ({{first.GlobalName}} value): 
                     this(global::Melville.IntersectionTypes.TypeVerifier.Verify(value,
                     _requiredTypes().Slice(1)), true) {}
@@ -82,6 +89,10 @@ internal readonly partial struct InnerAndCodeGenerator(
     {
         if (FirstType() is not { } first) return;
         sb.Append($$"""
+                    /// <summary>
+                    /// Attempt to create an intersection type.  Returns true if able to do so,
+                    /// false otherwise.
+                    /// </summary>
                     public static bool TryCreateFrom(object input, 
                         out {{((ITypeSymbol)hostSymbol).GlobalName}} value)
                     {
@@ -121,9 +132,13 @@ internal readonly partial struct InnerAndCodeGenerator(
         DeclareClassImplicitOperator(componentSymbol);
 
     }
-
+    
     private void GenerateAsMethod(INamedTypeSymbol componentSymbol) =>
         sb.AppendLine($"""
+                /// <summary>
+                /// Cast the intersection type to one of its component types.  This is more efficient
+                /// than the implicit cast.
+                /// </summary>
                 public {componentSymbol.GlobalName} As{componentSymbol.Name}() => 
                     ({componentSymbol.GlobalName})this.Value;
             """);
@@ -133,6 +148,9 @@ internal readonly partial struct InnerAndCodeGenerator(
         if (componentSymbol.TypeKind is not TypeKind.Interface)
         {
             sb.AppendLine($"""
+                    /// <summary>
+                    /// Immplicitly cast the intersction type to a non-interface member type
+                    /// </summary>
                     public static implicit {componentSymbol.GlobalName}({hostSymbol.GlobalName} i) => 
                         i.As{componentSymbol.Name}();
                 """);
