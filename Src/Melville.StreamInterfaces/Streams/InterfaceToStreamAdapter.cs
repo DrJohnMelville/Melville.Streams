@@ -59,10 +59,11 @@ public override Task<int> ReadAsync(byte[] buffer, int offset, int count, Cancel
             _ => throw new NotSupportedException("This stream does not support reading")
         };
     }
-    public override long Seek(long offset, SeekOrigin origin)
+    public override long Seek(long offset, SeekOrigin origin) => inner switch
     {
-        throw new NotImplementedException();
-    }
+        ISeekableStream iss => iss.Seek(offset, origin),
+        _=> throw new NotSupportedException("This reader is not seekable.")
+    };
     public override void Write(byte[] buffer, int offset, int count)
     {
         switch (inner)

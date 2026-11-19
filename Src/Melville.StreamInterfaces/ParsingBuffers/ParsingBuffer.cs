@@ -221,7 +221,7 @@ public partial class ParsingBuffer: IDisposable
     }
 
     /// <summary>
-    /// Synchronously try to read more data into the stream.  Uses ReadSyncFromAsyncMethods to readd the
+    /// Synchronously try to read more data into the stream.  Uses ReadSyncFromAsyncMethods to read the
     /// underlying stream.  As long as the underlying stream actually implements ISyncReader this is safe.
     /// Otherwise you get the risk of synchronously waiting on the threadpool.
     /// </summary>
@@ -232,6 +232,22 @@ public partial class ParsingBuffer: IDisposable
         return ProcessReadResult(SyncWrapper.Read(buffer, nextByteSpace, buffer.Length - nextByteSpace));
         // Use the old array style read call because if we end up inside a SyncFromAsyncReader this call does
         // not have to allocate an external buffer to marshall buffer into the async call.
+    }
+
+    /// <summary>
+    /// Try to synchronously read at least desiredBytes into the buffer.  As long as the underlying
+    /// stream actually implements ISyncReader this is safe.
+    /// Otherwise you get the risk of synchronously waiting on the threadpool.
+    /// </summary>
+    /// <param name="desiredBytes">The number of desired bytes.</param>
+    /// <returns>True if the desired bytes are read, false if no more bytes are available.</returns>
+    public bool DangerousEnsureBytesSync(int desiredBytes)
+    {
+        while (CurrentLength < desiredBytes && !DoneReadingSource)
+        {
+            DangerousReadBytesSync();
+        }
+        return CurrentLength >= desiredBytes;
     }
     private ISyncReader SyncWrapper => field ??= source.AsISyncReader();
 
