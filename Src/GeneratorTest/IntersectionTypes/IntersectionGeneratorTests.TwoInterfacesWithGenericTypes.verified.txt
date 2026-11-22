@@ -10,14 +10,26 @@ global::Melville.IntersectionTypes.IIntersection
         typeof(global::NS.A.B.IA<string>),
         typeof(global::NS.A.B.IB<int>),
     ];
+
+    /// <summary>
+    /// The udnerlying object, known to implement all the component interfaces
+    /// </summary>
     public object Value {get;}
 
+    /// <summary>
+    /// Construct an itersection type.  Since the argument must implement all the interfaces.
+    /// we arbitrarially type it as the first.
+    /// </summary>
     public IA_IB (global::NS.A.B.IA<string> value): 
         this(global::Melville.IntersectionTypes.TypeVerifier.Verify(value,
         _requiredTypes().Slice(1)), true) {}
 
     private IA_IB (object value, bool verify) => Value = value;
 
+        /// <summary>
+        /// Attempt to create an intersection type.  Returns true if able to do so,
+        /// false otherwise.
+        /// </summary>
         public static bool TryCreateFrom(object input, 
             out global::NS.A.B.IA_IB value)
         {
@@ -34,10 +46,18 @@ global::Melville.IntersectionTypes.IIntersection
             }
         }
 // Forwarers for IA
+    /// <summary>
+    /// Cast the intersection type to one of its component types.  This is more efficient
+    /// than the implicit cast.
+    /// </summary>
     public global::NS.A.B.IA<string> AsIA() => 
         (global::NS.A.B.IA<string>)this.Value;
 
 // Forwarers for IB
+    /// <summary>
+    /// Cast the intersection type to one of its component types.  This is more efficient
+    /// than the implicit cast.
+    /// </summary>
     public global::NS.A.B.IB<int> AsIB() => 
         (global::NS.A.B.IB<int>)this.Value;
 }
