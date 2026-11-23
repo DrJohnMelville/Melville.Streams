@@ -1,5 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 
 namespace Melville.IntersectionTypes.Generator.Generator;
@@ -21,9 +23,8 @@ public class AndGenerator : IIncrementalGenerator
                 ),
             ExecuteGenerator);
     }
-    bool IsAcceptableNodeType(SyntaxNode node, CancellationToken cancel) =>
-        node is StructDeclarationSyntax;
- 
+    bool IsAcceptableNodeType(SyntaxNode node, CancellationToken cancel) => node is StructDeclarationSyntax;
+
     private AndCodeGenerator CodeGeneratorFactory(GeneratorAttributeSyntaxContext context, CancellationToken token) =>
         new AndCodeGenerator((StructDeclarationSyntax)context.TargetNode, context.SemanticModel);
     

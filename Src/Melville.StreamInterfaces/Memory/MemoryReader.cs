@@ -10,9 +10,11 @@ namespace Melville.StreamInterfaces.Memory;
 /// <param name="store">The data being read.</param>
 /// <param name="usedLength">The amount of the store that is currently used</param>
 public partial class MemoryReader(ReadOnlyMemory<byte> store, long usedLength = -1) :
-    MemoryReaderBase(usedLength, store.Length)
+    MemoryReaderBase(usedLength, store.Length), IHasDataAsReadOnlyMemory
 {
     /// <inheritdoc/>
     protected override ReadOnlySpan<byte> Store => store.Span;
 
+    // <inheritdoc/>
+    public ReadOnlyMemory<byte> AsReadOnlyMemory() => store;
 }

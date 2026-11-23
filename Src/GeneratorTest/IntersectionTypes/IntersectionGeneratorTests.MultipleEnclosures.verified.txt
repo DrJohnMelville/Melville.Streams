@@ -60,7 +60,7 @@ global::Melville.IntersectionTypes.IIntersection
     /// <summary>
     /// Immplicitly cast the intersction type to a non-interface member type
     /// </summary>
-    public static implicit global::NS.A.B.Record.Class.Struct.IA(global::NS.A.B.Record.Class.Struct.IA_IB i) => 
+    public static implicit operator global::NS.A.B.Record.Class.Struct.IA(global::NS.A.B.Record.Class.Struct.IA_IB i) => 
         i.AsIA();
 
 // Forwarers for IB

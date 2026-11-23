@@ -10,12 +10,21 @@ using static Melville.StreamInterfaces.Files.FileStreamBase;
 
 namespace Melville.StreamInterfaces.Files;
 
+/// <summary>
+/// This interface marks readers backed by a filehandle.  Pdf uses this to shortcut the reader and
+/// find the exact handle.
+/// </summary>
+public interface IHasFileHandle
+{
+
+    SafeFileHandle FileHandle { get; }
+}
 
 /// <summary>
 /// This is the base of the file stream classes, and implements seek, length, and position
 /// </summary>
 public class FileStreamBase: RandomAccessSeekableStreamBase,
-    IStreamLength, IDisposable
+    IStreamLength, IDisposable, IHasFileHandle
 {
     /// <summary>
     /// Create a FileStreamBase
@@ -47,7 +56,9 @@ public class FileStreamBase: RandomAccessSeekableStreamBase,
 
     /// <inheritdoc/>
     public long Length => RandomAccess.GetLength(handle);
- 
+
+    SafeFileHandle IHasFileHandle.FileHandle => handle;
+
     internal readonly struct FileStreamRead (FileStreamBase self): IAsyncReader, ISyncReader
     {
         /// <summary>

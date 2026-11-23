@@ -1,14 +1,17 @@
-﻿        using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Net.Sockets;
+using System.Text;
 
 namespace Melville.IntersectionTypes.Generator.Generator;
 
 internal record struct AndCodeGenerator(StructDeclarationSyntax Declaration, SemanticModel SemanticModel)
 {
+
     public void Generate(SourceProductionContext context)
     {
         var symbol = SemanticModel.GetDeclaredSymbol(Declaration) as INamedTypeSymbol;
@@ -43,13 +46,13 @@ internal record struct AndCodeGenerator(StructDeclarationSyntax Declaration, Sem
                 symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
                 ));
         }
-            
+
     }
 }
 
 internal static class GetComponentTypesImpl
 {
-    extension (ITypeSymbol symbol)
+    extension(ITypeSymbol symbol)
     {
         public IEnumerable<ITypeSymbol> GetComponentTypes(Compilation compilation)
         {
@@ -66,5 +69,5 @@ internal static class GetComponentTypesImpl
     private static ITypeSymbol ExtractType(ITypeSymbol symbol, ITypeSymbol marker) =>
         (symbol is INamedTypeSymbol nts &&
             SymbolEqualityComparer.Default.Equals(nts.ConstructedFrom, marker) &&
-            nts.TypeArguments.Length is 1)? nts.TypeArguments[0]: symbol;
+            nts.TypeArguments.Length is 1) ? nts.TypeArguments[0] : symbol;
 }

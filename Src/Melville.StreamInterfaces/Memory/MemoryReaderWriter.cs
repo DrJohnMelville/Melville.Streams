@@ -13,7 +13,7 @@ namespace Melville.StreamInterfaces.Memory;
 /// <param name="usedLength">The amount of the buffer used with valid data.</param>
 public partial class MemoryReaderWriter(Memory<byte> store, long usedLength = -1) :
      MemoryReaderBase(usedLength, store.Length), ISyncWriter, 
-    IMixin<AsyncWriteImmediate>
+    IMixin<AsyncWriteImmediate>, IHasDataAsMemory
 {
     /// <summary>
     /// Construct an empty MemoryReaderWriter.
@@ -58,4 +58,7 @@ public partial class MemoryReaderWriter(Memory<byte> store, long usedLength = -1
     /// </summary>
     /// <returns></returns>
     public Span<byte> AsSpan() => AsMemory().Span;
+
+    /// <inheritdoc/>
+    public ReadOnlyMemory<byte> AsReadOnlyMemory() => AsMemory();
 }

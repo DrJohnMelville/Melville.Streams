@@ -18,7 +18,7 @@ public class AndTypeAnalyzer : DiagnosticAnalyzer
 {
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [ErrorDeclarations.ParameterLacksType];
+        ImmutableArray.Create(ErrorDeclarations.ParameterLacksType);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)

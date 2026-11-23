@@ -53,7 +53,7 @@ global::Melville.IntersectionTypes.IIntersection
     /// <summary>
     /// Immplicitly cast the intersction type to a non-interface member type
     /// </summary>
-    public static implicit global::IA(global::IA_IB i) => 
+    public static implicit operator global::IA(global::IA_IB i) => 
         i.AsIA();
     /// <inheritdoc/>
     public int A {

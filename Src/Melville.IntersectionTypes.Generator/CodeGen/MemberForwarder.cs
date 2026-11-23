@@ -1,7 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
+using System.Net.Sockets;
 using System.Text;
 
 namespace Melville.IntersectionTypes.Generator.CodeGen;
@@ -11,7 +11,7 @@ internal class MemberForwarder(
     string body,
     string name,
     string? parameterTypes,
-    ISymbol forwardedMethod) 
+    ISymbol forwardedMethod)
 {
     private string name = name;
     private string? parameterTypes = parameterTypes;
@@ -25,7 +25,7 @@ internal class MemberForwarder(
     {
         if (symbol.GetDocumentationCommentXml(null, true) is { Length: > 0 } comment)
         {
-            CopyIntoCommentBlock(sb, comment);
+            sb.CopyIntoCommentBlock(comment);
         }
         else
         {
@@ -33,21 +33,28 @@ internal class MemberForwarder(
         }
     }
 
-    private static void CopyIntoCommentBlock(StringBuilder sb, string comment)
+    public static class UdpConsole
     {
-        int startIndex = 0;
-        while (startIndex < comment.Length)
+        private static UdpClient? client = null;
+        private static UdpClient Client
         {
-            var endIndex = comment.IndexOf('\r', startIndex);
-            if (endIndex < 0) endIndex = comment.Length - startIndex;
-            if (endIndex + 1 < comment.Length && comment[endIndex + 1] == '\n') endIndex++;
-            sb.Append("    ///");
-            sb.Append(comment, startIndex, 1 + endIndex - startIndex);
-            startIndex = endIndex + 1;
+            get
+            {
+                client ??= new UdpClient();
+                return client;
+            }
+        }
+
+        public static string WriteLine(string str)
+        {
+            var bytes = Encoding.UTF8.GetBytes(str);
+            Client.Send(bytes, bytes.Length, "127.0.0.1", 15321);
+            return str;
         }
     }
 
-    public static IEqualityComparer<MemberForwarder> Comparer{ get; } = new SameMethod();
+
+    public static IEqualityComparer<MemberForwarder> Comparer { get; } = new SameMethod();
 
     private class SameMethod : IEqualityComparer<MemberForwarder>
     {

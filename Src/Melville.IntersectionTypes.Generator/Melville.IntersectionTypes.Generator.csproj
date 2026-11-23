@@ -6,7 +6,6 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.Common" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
 		<AdditionalFiles Include="AnalyzerReleases .Unshipped.md" />
 		<AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

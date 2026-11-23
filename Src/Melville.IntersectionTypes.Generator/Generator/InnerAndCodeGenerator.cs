@@ -151,7 +151,7 @@ internal readonly partial struct InnerAndCodeGenerator(
                     /// <summary>
                     /// Immplicitly cast the intersction type to a non-interface member type
                     /// </summary>
-                    public static implicit {componentSymbol.GlobalName}({hostSymbol.GlobalName} i) => 
+                    public static implicit operator {componentSymbol.GlobalName}({hostSymbol.GlobalName} i) => 
                         i.As{componentSymbol.Name}();
                 """);
 
