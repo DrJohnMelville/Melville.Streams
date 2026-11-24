@@ -13,6 +13,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.VisualStudio.Web.CodeGeneration.Core" Version="10.0.2" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
     <PackageVersion Include="TUnit.Engine" Version="1.87.12" />
     <PackageVersion Include="TUnit.Mocks" Version="1.87.12" />
     <PackageVersion Include="Verify" Version="33.7.2" />

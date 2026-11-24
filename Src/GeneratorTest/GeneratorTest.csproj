@@ -2,6 +2,7 @@
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="TUnit.Engine" />
     <PackageReference Include="TUnit.Mocks" />
     <PackageReference Include="Verify" />

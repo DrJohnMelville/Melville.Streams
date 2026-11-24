@@ -16,7 +16,9 @@ namespace Melville.StreamInterfaces.Files;
 /// </summary>
 public interface IHasFileHandle
 {
-
+    /// <summary>
+    /// This is the file handle in use by the implementing type.
+    /// </summary>
     SafeFileHandle FileHandle { get; }
 }
 

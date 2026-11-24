@@ -1,13 +1,11 @@
 ﻿
 using Melville.StreamInterfaces;
 using Melville.StreamInterfaces.ParsingBuffers;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using static TUnit.Mocks.Times;
 
 namespace IntegrationTesting.Streams;
 
@@ -191,31 +189,11 @@ public class ParsingBufferTest : IDisposable
         sut.RelativePosition = 100;
         await sut.AdvanceToRelativePositionAsync(115);
         sut.RelativePosition.Should().Be(115);
-        sut.Peek().ToArray().Should().BeEquivalentTo([15]);
+        sut.Peek().ToArray().Should().BeEmpty();
     }
 
     [Test] public async Task GetUint16BigEndian() => (await sut.GetUInt16BigEndianAsync()).Should().Be(0x0001);
     [Test] public async Task GetUint16LittleEndian() => (await sut.GetUInt16LittleEndianAsync()).Should().Be(0x0100);
     [Test] public async Task GetInt16BigEndian() => (await sut.GetInt16BigEndianAsync()).Should().Be(0x0001);
     [Test] public async Task GetInt16LittleEndian() => (await sut.GetInt16LittleEndianAsync()).Should().Be(0x0100);
-
-    [Test]
-    public void AppendBytesTest()
-    {
-        sut.AppendBytes(1, 2, 3, 4, 5);
-        sut.Peek().ToArray().Should().BeEquivalentTo([1, 2, 3, 4, 5]);
-    }
-
-
-    [Test]
-    [Arguments(0, 0x00)]
-    [Arguments(1, 0x01)]
-    [Arguments(2, 0x0102)]
-    [Arguments(3, 0x010203)]
-    [Arguments(8, 0x0102030405060708)]
-    public async Task GetUIntBigEndianTestAsync(int bytes, ulong value)
-    {
-        sut.AppendBytes([1, 2, 3, 4, 5, 6, 7, 8, 5]);
-        (await sut.GetUIntBigEndianAsync(bytes)).Should().Be(value);
-    }
 }

@@ -23,7 +23,7 @@ public partial class ParsingBuffer: IDisposable
 {
     #region CreateAndDispose
 
-    private readonly IAsyncReader source;
+    private readonly IRawParsingBuffer source;
     private IDisposable? dependencies;
 
     /// <summary>
@@ -33,8 +33,9 @@ public partial class ParsingBuffer: IDisposable
     /// <param name="initialBufferSize">The desired initial size of the buffer, opr 0 for a default value</param>
     public ParsingBuffer(IAsyncReader source, int initialBufferSize = 0)
     {
-        this.source = source;
-        buffer = ArrayPool<byte>.Shared.Rent(DesiredBufferLength(source, initialBufferSize));
+        this.source = source is IHasDataAsReadOnlyMemory ihdrom ?
+            new MemoryRawParsingBuffer(ihdrom.AsReadOnlyMemory()):
+            new RentedRawBuffer(source, initialBufferSize);
         RequireDisposal.ReportCreation(this);
     }
 
@@ -43,9 +44,8 @@ public partial class ParsingBuffer: IDisposable
     {
         GC.SuppressFinalize(this);
         RequireDisposal.ReportDisposal(this);
-        ArrayPool<byte>.Shared.Return(buffer);
+        source.Dispose();
         dependencies?.Dispose();
-        buffer = [];
     }
 
     /// <summary>
@@ -65,22 +65,6 @@ public partial class ParsingBuffer: IDisposable
     }
     #endregion
 
-    #region buffer creation and disposal
-    private byte[] buffer;
-
-    private const int defaultBufferSize = 8 * 1024;
-    private static int DesiredBufferLength(IStream source, int initialBufferSize) =>
-        (initialBufferSize > 1) ? initialBufferSize : BufferSizeToContainStream(source);
-
-    private static int BufferSizeToContainStream(IStream source) =>
-        source.BytesLeft() switch
-        {
-            < 1 or > defaultBufferSize => defaultBufferSize,
-            var measuredBytes => (int)measuredBytes
-        };
-
-    #endregion
-
     #region Used portions of buffer
     private int firstByte;
     private int nextByteSpace;
@@ -89,13 +73,13 @@ public partial class ParsingBuffer: IDisposable
     /// A memory of the current parsable data
     /// </summary>
     /// <returns></returns>
-    public Memory<byte> PeekMemory() => buffer.AsMemory(firstByte, CurrentLength);
+    public ReadOnlyMemory<byte> PeekMemory() => source.Buffer.Slice(firstByte, CurrentLength);
 
     /// <summary>
     /// Peek at the unread buffer up to a given number of bytes
     /// </summary>
     /// <param name="bytes">Maximum number of bytes to return</param>
-    public Memory<byte> PeekMemory(int bytes) => PeekMemory()[..Math.Min(bytes, CurrentLength)];
+    public ReadOnlyMemory<byte> PeekMemory(int bytes) => PeekMemory()[..Math.Min(bytes, CurrentLength)];
 
     /// <summary>
     /// This is a simple debugger view it is terribly memory inefficent for production use
@@ -126,15 +110,9 @@ public partial class ParsingBuffer: IDisposable
     public ValueTask AdvanceAsync(int delta, CancellationToken ct = default)
     {
         if (TryLocalAdvance(ref delta)) return ValueTask.CompletedTask;
-        if (source is ISeekableStream { CanSeekRelativeToPosition: true} seek)
-        {
-            seek.Seek(delta, SeekOrigin.Current);
-            RelativePosition += delta;
-            return ValueTask.CompletedTask;
-        }
-        else
-            return ReadingAdvance(delta, ct);
-
+        // at this point the buffer is consumed so we do not need to worry about it.
+        RelativePosition += delta;
+        return source.SeekForwardByAsync(delta);
     }
 
     bool TryLocalAdvance(ref int delta)
@@ -145,16 +123,6 @@ public partial class ParsingBuffer: IDisposable
         delta -= takeable;
         return delta <= 0;
     }
-
-    async ValueTask ReadingAdvance(int delta, CancellationToken ct = default)
-    {
-        do
-        {
-            if ((await ReadBytesAsync(1, ct).CA()) is 0)
-                throw new EndOfStreamException("Ran out of stream when advancing forward.");
-        } while (!TryLocalAdvance(ref delta));
-    }
-
     #endregion
 
     #region Read additional bytes into the buffer
@@ -207,10 +175,10 @@ public partial class ParsingBuffer: IDisposable
     /// <returns>Number of new bytes read into the buffer.</returns>
     public async ValueTask<int> ReadBytesAsync(int desiredSize = 0, CancellationToken ct = default)
     {
-        TryCycleBuffer(desiredSize);
+        (firstByte, nextByteSpace) = source.PrepareForBufferRead(firstByte, nextByteSpace, desiredSize);
         var bytesNeeded = Math.Max(1, desiredSize - CurrentLength);
         return ProcessReadResult(
-            await source.ReadAtLeastAsync(buffer.AsMemory(nextByteSpace), bytesNeeded, ct, false).CA());
+            await source.GetMoreBytesAsync(bytesNeeded, nextByteSpace, ct).CA());
     }
 
     private int ProcessReadResult(int ret)
@@ -226,10 +194,11 @@ public partial class ParsingBuffer: IDisposable
     /// Otherwise you get the risk of synchronously waiting on the threadpool.
     /// </summary>
     /// <returns>The number of bytes read into the buffer.</returns>
-    public int DangerousReadBytesSync()
+    public int DangerousReadBytesSync(int desiredSize = 1)
     {
-        TryCycleBuffer(1);
-        return ProcessReadResult(SyncWrapper.Read(buffer, nextByteSpace, buffer.Length - nextByteSpace));
+        (firstByte, nextByteSpace) = source.PrepareForBufferRead(firstByte, nextByteSpace, desiredSize);
+        var bytesNeeded = Math.Max(1, desiredSize - CurrentLength);
+        return ProcessReadResult(source.DangerousGetMoreBytes(bytesNeeded, nextByteSpace));
         // Use the old array style read call because if we end up inside a SyncFromAsyncReader this call does
         // not have to allocate an external buffer to marshall buffer into the async call.
     }
@@ -245,74 +214,17 @@ public partial class ParsingBuffer: IDisposable
     {
         while (CurrentLength < desiredBytes && !DoneReadingSource)
         {
-            DangerousReadBytesSync();
+            DangerousReadBytesSync(desiredBytes);
         }
         return CurrentLength >= desiredBytes;
-    }
-    private ISyncReader SyncWrapper => field ??= source.AsISyncReader();
-
-    /// <summary>
-    /// Push literal bytes onto the end of the buffer
-    /// </summary>
-    /// <param name="bytes">the data to add</param>
-    public void AppendBytes(params ReadOnlySpan<byte> bytes)
-    {
-        TryCycleBuffer(this.CurrentLength + bytes.Length);
-        bytes.CopyTo(buffer.AsSpan(nextByteSpace));
-        ProcessReadResult(bytes.Length);
     }
 
     /// <summary>
     /// The source IStream has no more data to read into the buffer.  This is if the last read returned 
-    /// 0 bytes.
+    /// 0 bytes.  This setter is public, users can clear the flag to indicate that a previously unproductive
+    /// reader might have more bytes to read.
     /// </summary>
-    public bool DoneReadingSource { get; private set; }
-
-    void TryCycleBuffer(int desiredSize)
-    {
-        int bufferLength = buffer.Length;
-        if (desiredSize > bufferLength)
-        {
-            ExpandBufferSizeMoreThan(desiredSize);
-        }
-        else if (CurrentLength == bufferLength)
-        {
-            ExpandBufferSizeMoreThan(bufferLength * 2);
-        }
-        else if (CurrentLength is 0)
-        {
-            ResetToNewBuffer();
-        }
-        else if (
-            firstByte + desiredSize > bufferLength ||
-            firstByte > bufferLength / 2 ||
-            CurrentLength < 17 ||
-            bufferLength - nextByteSpace < 1)
-        {
-            CycleToFrontOfBuffer();
-        }
-    }
-    void ExpandBufferSizeMoreThan(int newSize)
-    {
-        var newBuffer = ArrayPool<byte>.Shared.Rent(newSize);
-        Peek().CopyTo(newBuffer);
-        ArrayPool<byte>.Shared.Return(buffer);
-        buffer = newBuffer;
-        SlideIndicesToFrontOfBuffer();
-    }
-    void ResetToNewBuffer() => firstByte = nextByteSpace = 0;
-    void CycleToFrontOfBuffer()
-    {
-        Peek().CopyTo(buffer);
-        SlideIndicesToFrontOfBuffer();
-    }
-
-    private void SlideIndicesToFrontOfBuffer()
-    {
-        // order of tne next two items is critical -- CurrentLength depends on both nextByteSpace and FirstByte
-        nextByteSpace = CurrentLength;
-        firstByte = 0;
-    }
+    public bool DoneReadingSource { get; set; }
     #endregion
 
     #region FillExternalBuffer
@@ -339,14 +251,16 @@ public partial class ParsingBuffer: IDisposable
     /// <returns>The number of bytes filled in the buffer.</returns>
     public async ValueTask<int> TryFillExternalBufferAsync(Memory<byte> externalBuffer, CancellationToken  ct = default)
     {
-        var inMemLength = Math.Min(externalBuffer.Length, CurrentLength);
+        var inMemSource = Peek().TakeMax(externalBuffer.Length, out var inMemLength);
         if (inMemLength > 0)
         {
-            Peek()[..inMemLength].CopyTo(externalBuffer.Span);
+            inMemSource.CopyTo(externalBuffer.Span);
             Advance(inMemLength);
         }
-        return inMemLength == externalBuffer.Length ? inMemLength :
-            inMemLength + await source.ReadExactAsync(externalBuffer[inMemLength..], ct, false);
+        if (inMemLength == externalBuffer.Length) return inMemLength;
+        var externalLength = await source.ReadAdditionalBytesAsync(externalBuffer[inMemLength..], ct);
+        RelativePosition += externalLength;
+        return inMemLength + externalLength ;
     }
     #endregion
 
@@ -358,7 +272,7 @@ public partial class ParsingBuffer: IDisposable
     /// </summary>
     /// <param name="bytes"></param>
     /// <returns></returns>
-    public async ValueTask<Memory<byte>> TakeBytesAsync(int bytes)
+    public async ValueTask<ReadOnlyMemory<byte>> TakeBytesAsync(int bytes)
     {
         await EnsureBytesAsync(bytes);
         var ret = PeekMemory()[..bytes];
@@ -488,7 +402,7 @@ public partial class ParsingBuffer: IDisposable
     /// <summary>
     /// The current in memory bytes.
     /// </summary>
-    public ReadOnlySpan<byte> Peek() => buffer.AsSpan()[firstByte..nextByteSpace];
+    public ReadOnlySpan<byte> Peek() => source.Buffer.Span[firstByte..nextByteSpace];
 
     [MacroItem(typeof(SearchValues<byte>))]
     [MacroCode(SpanParsingMacros.SingleShotCode)]

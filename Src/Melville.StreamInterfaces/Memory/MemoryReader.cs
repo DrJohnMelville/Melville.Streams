@@ -15,6 +15,6 @@ public partial class MemoryReader(ReadOnlyMemory<byte> store, long usedLength = 
     /// <inheritdoc/>
     protected override ReadOnlySpan<byte> Store => store.Span;
 
-    // <inheritdoc/>
-    public ReadOnlyMemory<byte> AsReadOnlyMemory() => store;
+    /// <inheritdoc/>
+    public ReadOnlyMemory<byte> AsReadOnlyMemory() => store.Slice((int)Position);
 }
