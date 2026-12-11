@@ -26,10 +26,22 @@ public partial class MemoryParsingBuffer(ReadOnlyMemory<byte> memory)
     [MacroCode(SpanParsingMacros.SingleShotCode)]
     partial void SingleShotHolder();
 
-    [MacroItem(16, 2)]
-    [MacroItem(32, 4)]
-    [MacroItem(64, 8)]
-    [MacroItem(128, 16)]
+    [MacroItem(16, 2,  "U", "Big")]
+    [MacroItem(32, 4,  "U", "Big")]
+    [MacroItem(64, 8,  "U", "Big")]
+    [MacroItem(128, 16,"U", "Big")]
+    [MacroItem(16, 2,  "",  "Big")]
+    [MacroItem(32, 4,  "",  "Big")]
+    [MacroItem(64, 8,  "",  "Big")]
+    [MacroItem(128, 16,"",  "Big")]
+    [MacroItem(16, 2, "U",  "Little")]
+    [MacroItem(32, 4, "U",  "Little")]
+    [MacroItem(64, 8, "U",  "Little")]
+    [MacroItem(128, 16, "U","Little")]
+    [MacroItem(16, 2, "",   "Little")]
+    [MacroItem(32, 4, "",   "Little")]
+    [MacroItem(64, 8, "",   "Little")]
+    [MacroItem(128, 16, "", "Little")]
     [MacroCode(SpanParsingMacros.NumberMethods)]
     partial void NumberMethods();
 }

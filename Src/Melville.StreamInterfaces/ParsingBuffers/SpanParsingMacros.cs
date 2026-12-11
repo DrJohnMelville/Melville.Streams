@@ -193,26 +193,27 @@ internal static class SpanParsingMacros
 
     public const string NumberMethods = """
     /// <summary>
-    /// Get a big endian UInt ~0~ out of the buffer,
+    /// Get a ~3~ endian ~2~Int~0~ out of the buffer,
     /// </summary>
-    public UInt~0~ GetUInt~0~BigEndian() =>
-         WithAdvance(BinaryPrimitives.ReadUInt~0~BigEndian(Peek()),~1~);
-    /// <summary>
-    /// Get a big endian UInt ~0~ out of the buffer,
-    /// </summary>
-    public UInt~0~ GetUInt~0~LittleEndian() =>
-        WithAdvance(BinaryPrimitives.ReadUInt~0~LittleEndian(Peek()),~1~);
+    public ~2~Int~0~ Get~2~Int~0~~3~Endian() =>
+         WithAdvance(BinaryPrimitives.Read~2~Int~0~~3~Endian(Peek()),~1~);
 
     /// <summary>
-    /// Get a big endian Int ~0~ out of the buffer,
+    /// Try to get a ~3~ endian ~2~Int~0~ out of the buffer.
     /// </summary>
-    public Int~0~ GetInt~0~BigEndian() =>
-        WithAdvance(BinaryPrimitives.ReadInt~0~BigEndian(Peek()),~1~);
+    /// <param name="value">The value read, if a value was read.</param>
+    /// <returns>True if a value can be read, false otherwise.</returns>
+    public bool TryGet~2~Int~0~~3~Endian(out ~2~Int~0~ value)
+    {
+        if (CurrentLength < ~1~)
+        {
+            value = 0;
+            return false;
+        }
+        value = Get~2~Int~0~~3~Endian();
+        return true;
+    }
 
-    /// <summary>
-    /// Get a big endian Int ~0~ out of the buffer,
-    /// </summary>
-    public Int~0~ GetInt~0~LittleEndian() =>
-        WithAdvance(BinaryPrimitives.ReadInt~0~LittleEndian(Peek()),~1~);
     """;
+
 }
