@@ -1,7 +1,7 @@
 ﻿<Project>
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
-        <Version>0.1.1-preview</Version>
+        <Version>0.3.0-preview</Version>
         <LangVersion>preview</LangVersion>
         <Authors>John Melville, MS, MD</Authors>
         <Company>Melville Computing</Company>
@@ -15,7 +15,7 @@
 	</PropertyGroup>
 
 	<Target Name="CopyPackage" AfterTargets="Pack">
-		<Copy SourceFiles="$(OutputPath)..\$(PackageId).$(PackageVersion).nupkg"
+		<Copy SourceFiles="$(PackageOutputAbsolutePath)$(PackageId).$(PackageVersion).nupkg"
 		      DestinationFolder="$(SolutionDir)..\..\TempNuget\" />
 	</Target>
 </Project>
