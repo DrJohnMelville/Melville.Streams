@@ -1,7 +1,9 @@
 ﻿
 using Melville.StreamInterfaces;
+using Melville.StreamInterfaces.Memory;
 using Melville.StreamInterfaces.ParsingBuffers;
 using System;
+using System.Diagnostics.Contracts;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -21,6 +23,18 @@ public class FakeRead : IAsyncReader
             sp[i] = (byte)i;
         }
         return ValueTask.FromResult(len);
+    }
+}
+
+public class MemoryParsingBuffer
+{
+    [Test]
+    public void SimpleTest()
+    {
+        using var reader = new ParsingBuffer(new MemoryReader("123"u8.ToArray()));
+        reader.GetUInt8().Should().Be(0x31);
+        reader.GetUInt8().Should().Be(0x32);
+        reader.GetUInt8().Should().Be(0x33);
     }
 }
 

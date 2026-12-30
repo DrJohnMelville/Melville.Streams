@@ -13,6 +13,7 @@ internal class RentedRawBuffer : IRawParsingBuffer
     private byte[] buffer;
 
     public ReadOnlyMemory<byte> Buffer => buffer;
+    public int InitialBufferSize() => 0;
 
     #region Construction
     public RentedRawBuffer(IAsyncReader reader, int initialBufferSize)
@@ -112,5 +113,5 @@ internal class RentedRawBuffer : IRawParsingBuffer
         reader.AsISyncReader().ReadAtLeast(buffer.AsSpan(nextByte), desiredBytes, false);
     public ValueTask<int> ReadAdditionalBytesAsync(Memory<byte> buffer, CancellationToken ct) =>
         reader.ReadExactAsync(buffer, ct, false);
-    #endregion
+   #endregion
 }

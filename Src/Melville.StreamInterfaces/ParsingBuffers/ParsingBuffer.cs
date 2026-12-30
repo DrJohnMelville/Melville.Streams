@@ -36,6 +36,7 @@ public partial class ParsingBuffer: IDisposable
         this.source = source is IHasDataAsReadOnlyMemory ihdrom ?
             new MemoryRawParsingBuffer(ihdrom.AsReadOnlyMemory()):
             new RentedRawBuffer(source, initialBufferSize);
+        nextByteSpace = this.source.InitialBufferSize();
         RequireDisposal.ReportCreation(this);
     }
 

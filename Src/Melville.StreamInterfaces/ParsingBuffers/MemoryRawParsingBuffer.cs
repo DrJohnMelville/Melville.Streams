@@ -12,11 +12,13 @@ internal class MemoryRawParsingBuffer(ReadOnlyMemory<byte> data) : IRawParsingBu
 
     public void Dispose()
     {
-        throw new NotImplementedException();
+        // We have nothing to dispose, but want to implemenr RawParsingBuffer
     }
 
     public ValueTask<int> GetMoreBytesAsync(int desiredBytes, int nextBytye, CancellationToken ct) =>
         ValueTask.FromResult(0);
+
+    public int InitialBufferSize() => data.Length;
 
     public (int firstByte, int nextByte) PrepareForBufferRead(int firstByte, int nextByte, int desiredSize) =>
         (firstByte, nextByte);

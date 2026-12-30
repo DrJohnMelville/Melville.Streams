@@ -22,4 +22,5 @@ internal interface IRawParsingBuffer: IDisposable
     ValueTask<int> GetMoreBytesAsync(int desiredBytes, int nextBytye, CancellationToken ct);
     int DangerousGetMoreBytes(int desiredBytes, int nextByte);
     ValueTask<int> ReadAdditionalBytesAsync(Memory<byte> buffer, CancellationToken ct);
+    int InitialBufferSize();
 }
